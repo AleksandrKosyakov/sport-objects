@@ -1,20 +1,27 @@
 package ru.urfu.sport;
 
+import ru.urfu.sport.csv.SportObjectCsvReader;
+import ru.urfu.sport.db.Database;
+import ru.urfu.sport.model.SportObject;
+
 import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.SQLException;
+import java.nio.file.Paths;
+import java.util.List;
 
 public class Main {
-    public static void main(String[] args) {
-        String url = "jdbc:sqlserver://localhost:1433;databaseName=SportObjects;"
-                + "encrypt=true;trustServerCertificate=true";
-        String user = "sa";
-        String password = "123asd";
+    public static void main(String[] args) throws Exception {
+        try (Connection conn = Database.getConnection()) {
+            System.out.println("БД: подключение успешно (" + conn.getCatalog() + ")");
+        }
 
-        try (Connection conn = DriverManager.getConnection(url, user, password)) {
-            System.out.println("Подключение к SQL Server успешно: " + conn.getCatalog());
-        } catch (SQLException e) {
-            System.out.println("Ошибка подключения: " + e.getMessage());
+        SportObjectCsvReader reader = new SportObjectCsvReader();
+        List<SportObject> objects = reader.read(Paths.get("data", "sport_objects.csv"));
+
+        System.out.println("Прочитано объектов: " + objects.size());
+        System.out.println("Пропущено строк: " + reader.getSkipped());
+        System.out.println("Регионов: " + reader.getRegions().size());
+        for (int i = 0; i < 3; i++) {
+            System.out.println(objects.get(i));
         }
     }
 }
