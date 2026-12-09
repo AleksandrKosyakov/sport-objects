@@ -3,6 +3,8 @@ package ru.urfu.sport;
 import ru.urfu.sport.csv.SportObjectCsvReader;
 import ru.urfu.sport.db.Database;
 import ru.urfu.sport.db.SportObjectRepository;
+import ru.urfu.sport.db.SportQueries;
+import ru.urfu.sport.model.RegionCount;
 import ru.urfu.sport.model.SportObject;
 
 import java.nio.file.Paths;
@@ -22,6 +24,26 @@ public class Main {
             repo.createTables();
             repo.saveAll(reader.getRegions(), objects);
             System.out.println("Данные сохранены в БД");
+
+            SportQueries queries = new SportQueries(conn);
+
+            System.out.println();
+            System.out.println("=== Запрос 1: объекты спорта по регионам (Москва и МО объединены) ===");
+            List<RegionCount> byRegion = queries.countByRegionMergedMoscow();
+            for (RegionCount rc : byRegion) {
+                System.out.printf("%-40s %d%n", rc.getRegionName(), rc.getCount());
+            }
+
+            System.out.println();
+            System.out.println("=== Запрос 2: среднее количество объектов в регионе ===");
+            System.out.printf("%.2f%n", queries.averagePerRegion());
+
+            System.out.println();
+            System.out.println("=== Запрос 3: 3 региона с наибольшим количеством объектов ===");
+            int place = 1;
+            for (RegionCount rc : queries.topRegions(3)) {
+                System.out.printf("%d. %-30s %d%n", place++, rc.getRegionName(), rc.getCount());
+            }
         }
     }
 }
