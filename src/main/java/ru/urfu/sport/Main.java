@@ -6,7 +6,8 @@ import ru.urfu.sport.db.SportObjectRepository;
 import ru.urfu.sport.db.SportQueries;
 import ru.urfu.sport.model.RegionCount;
 import ru.urfu.sport.model.SportObject;
-
+import ru.urfu.sport.chart.RegionChartBuilder;
+import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.sql.Connection;
 import java.util.List;
@@ -44,6 +45,9 @@ public class Main {
             for (RegionCount rc : queries.topRegions(3)) {
                 System.out.printf("%d. %-30s %d%n", place++, rc.getRegionName(), rc.getCount());
             }
+            System.out.println();
+            RegionChartBuilder.saveAllRegions(byRegion, Paths.get("screenshots", "chart_all_regions.png"));
+            RegionChartBuilder.saveTopRegions(byRegion, 15, Paths.get("screenshots", "chart_top15.png"));
         }
     }
 }
